@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://badrbkbk.github.io/printlab/sitemap.xml
