@@ -1,0 +1,18 @@
+name: Submit sitemap to IndexNow
+on: workflow_dispatch
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit all sitemap URLs to IndexNow
+        run: |
+          KEY=7c4a9e2f1b8d4306a5f9c2e7d1b40683
+          curl -fsS "https://badrbkbk.github.io/printlab/$KEY.txt"
+          echo
+          grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' > /tmp/urls.txt
+          wc -l /tmp/urls.txt
+          cat /tmp/urls.txt
+          jq -R -s --arg key "$KEY" '{host: "badrbkbk.github.io", key: $key, keyLocation: ("https://badrbkbk.github.io/printlab/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' /tmp/urls.txt > /tmp/payload.json
+          cat /tmp/payload.json
+          curl -sS -w "\nHTTP %{http_code}\n" -H "Content-Type: application/json; charset=utf-8" --data @/tmp/payload.json https://api.indexnow.org/indexnow
